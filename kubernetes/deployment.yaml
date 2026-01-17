@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smart-inbox-api
+  namespace: smart-inbox
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: smart-inbox
+  template:
+    metadata:
+      labels:
+        app: smart-inbox
+    spec:
+      serviceAccountName: smart-inbox-sa
+      containers:
+      - name: api
+        image: 403634273981.dkr.ecr.us-east-1.amazonaws.com/smart-inbox:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DYNAMODB_TABLE
+          value: smart-inbox-messages
+        - name: AWS_DEFAULT_REGION
+          value: us-east-1
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
